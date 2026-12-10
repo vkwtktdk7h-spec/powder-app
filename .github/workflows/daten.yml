@@ -5,9 +5,9 @@ name: Daten aktualisieren und veröffentlichen
 on:
   schedule:
     # Winter (Nov–Mai): alle 15 Minuten
-    - cron: "7,22,37,52 * * 1-5,11,12 *"
+    - cron: "4,19,34,49 * * 1-5,11,12 *"
     # Sommer (Jun–Okt): stündlich
-    - cron: "7 * * 6-10 *"
+    - cron: "4 * * 6-10 *"
   push:
     branches: [main]
   workflow_dispatch:
