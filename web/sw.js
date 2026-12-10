@@ -1,5 +1,5 @@
 // Service Worker: alles zuerst aus dem Netz, offline aus dem Cache (zuletzt geladene Daten).
-const SHELL = 'shell-v6';
+const SHELL = 'shell-v7';
 const DATA = 'data-v1';
 const SHELL_FILES = ['./', 'index.html', 'app.js', 'karte.js', 'style.css', 'manifest.webmanifest', 'icon.svg', 'icon-192.png'];
 
@@ -23,8 +23,12 @@ self.addEventListener('fetch', (e) => {
     }).catch(() => caches.match(e.request, { ignoreSearch: true })));
     return;
   }
-  // App-Hülle: ebenfalls Netz zuerst (Dateien sind klein), offline aus dem Cache
-  e.respondWith(fetch(e.request).then((r) => {
+  // App-Hülle: ebenfalls Netz zuerst und am Browser-Cache vorbei (GitHub Pages erlaubt sonst 10 min
+  // Zwischenspeicher) – per ETag kostet das nur eine kurze Rückfrage. Offline aus dem Cache.
+  const frisch = e.request.mode === 'navigate'
+    ? new Request(e.request.url, { cache: 'no-cache', credentials: 'same-origin' })
+    : new Request(e.request, { cache: 'no-cache' });
+  e.respondWith(fetch(frisch).then((r) => {
     if (r.ok) { const copy = r.clone(); caches.open(SHELL).then((c) => c.put(e.request, copy)); }
     return r;
   }).catch(() => caches.match(e.request, { ignoreSearch: true })));
