@@ -3,7 +3,7 @@
 Mobile Web-App (PWA) für 13 Skigebiete rund um Innsbruck, in Tirol und am Arlberg. Sie zeigt den Schneezuwachs, Wind, Temperatur und die Lawinenlage.
 Es werden **nur offizielle Messdaten und Lageberichte** verwendet. Fehlt ein Wert, steht „keine Daten“ da.
 
-Stand: **Phase 3** – Übersicht, Gebietsseiten mit Schneezuwachs, Wind/Temperatur, Lawinenlage (Stufen, Probleme, Expositionsrose, Texte), 72-h-Diagramme, Powder-Ampel, Hangkarte (Neigung, Kernzone, Kernzone × Steilheit), Schneeverteilung mit Stationen, Triebschnee-Ableitung und SNOWGRID (Modell).
+Stand: **Phase 3** – Übersicht, Gebietsseiten mit Schneezuwachs, Wind/Temperatur, Lawinenlage (Stufen, Probleme, Expositionsrose, Texte), 72-h-Diagramme, Powder-Ampel, Hangkarte (Neigung, Kernzone, Kernzone × Steilheit), Schneeverteilung mit Stationen, Triebschnee-Ableitung, SNOWGRID (Modell) und Schneefall-Prognose aus dem GeoSphere-Ensemble (Modell, Probebetrieb).
 
 ## Aufbau
 
@@ -121,6 +121,6 @@ Einstellungen der Karte: `karte_radius_km` und `waldgrenze_m` pro Gebiet, `hangk
 - Messdaten: Lizenz je Station laut `linea.geojson` (oft CC BY 4.0). Die App zeigt sie auf der Gebietsseite.
 - Lagebericht Tirol: Euregio / LWD Tirol, CC BY 4.0. Lagebericht Vorarlberg: LWD Vorarlberg über avalanche.report.
 - Regionsgrenzen: EAWS (regions.avalanches.org).
-- Gelände: BEV Digitales Geländehöhenmodell (CC BY 4.0). Grundkarte: basemap.at (CC BY 4.0). Pisten/Lifte: © OpenStreetMap-Mitwirkende (ODbL). SNOWGRID: GeoSphere Austria (CC BY 4.0). MapLibre GL JS: BSD-3-Clause.
+- Gelände: BEV Digitales Geländehöhenmodell (CC BY 4.0). Grundkarte: basemap.at (CC BY 4.0). Pisten/Lifte: © OpenStreetMap-Mitwirkende (ODbL). SNOWGRID und Ensemble-Prognose: GeoSphere Austria (CC BY 4.0). MapLibre GL JS: BSD-3-Clause.
 
 Keine Gewähr. Die App ersetzt keine Beurteilung vor Ort, keine Ausbildung und keine Ausrüstung.

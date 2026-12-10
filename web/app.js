@@ -146,12 +146,15 @@ function zeile(g) {
   const meta = [
     g.hs_berg ? `Schneehöhe ${num(g.hs_berg.hs_cm)} cm auf ${g.hs_berg.seehoehe_m} m` : null,
   ].filter(Boolean).join(' · ');
+  const p24 = g.prognose?.zeitraeume?.['24'];
+  const prog = p24 && p24.p50_mm >= 1 ? `<div class="row-prog">❄ Modell: ${num(p24.p50_mm, 0)} mm Schneefall in 24 h erwartet</div>` : '';
   return `<a class="row" href="#/gebiet/${encodeURIComponent(g.id)}">
     ${lvlSplit(g.lawine)}
     <div class="row-main">
       <div class="row-title">${esc(g.name)}</div>
       <div class="row-sub">${ampelKurz(g.ampel)}${abg ? ' <span class="pill warnpill">Bericht abgelaufen</span>' : ''}</div>
       ${meta ? `<div class="row-meta">${meta}</div>` : ''}
+      ${prog}
     </div>
     <div class="row-snow ${snowKlasse(v)}">
       <div class="snow-num">${v == null ? '–' : cmText(v)}${v == null ? '' : '<small>cm</small>'}</div>
@@ -487,6 +490,27 @@ function zeitraumKnoepfe(d) {
     zeitraumKnoepfe(d);
   }));
 }
+function prognoseKarte(p) {
+  if (!p) return '<section><h2>Prognose <span class="modell-tag">Modell</span></h2><div class="card prog"><p class="muted">Keine Prognose verfügbar (Quelle nicht erreichbar).</p></div></section>';
+  const [f0, f1] = p.cm_pro_mm || [0.7, 1.5];
+  const spalte = (h) => {
+    const z = p.zeitraeume[h];
+    if (!z) return `<div class="prog-col"><div class="prog-h">${h} h</div><div class="prog-mm">–</div><div class="prog-rng">keine Daten</div></div>`;
+    const cmLo = Math.round(z.p50_mm * f0), cmHi = Math.round(z.p50_mm * f1);
+    return `<div class="prog-col"><div class="prog-h">nächste ${h} h</div>
+      <div class="prog-mm">${num(z.p50_mm, z.p50_mm < 10 ? 1 : 0)}<small>mm</small></div>
+      <div class="prog-rng">Spanne ${num(z.p10_mm, 0)}–${num(z.p90_mm, 0)} mm</div>
+      <div class="prog-cm">${z.p50_mm < 0.5 ? 'kein nennenswerter Schneefall' : `≈ ${cmLo}–${cmHi} cm`}</div></div>`;
+  };
+  const sg = p.schneefallgrenze_24h_m;
+  const ort = p.punkt?.station ? `bei ${esc(p.punkt.station)} (${p.punkt.seehoehe_m} m)` : 'am Bezugspunkt des Gebiets';
+  return `<section><h2>Prognose <span class="modell-tag">Modell</span></h2>
+    <div class="card prog">
+      <div class="prog-grid">${Object.keys(p.zeitraeume).map(spalte).join('')}</div>
+      ${sg ? `<p class="prog-sg">Schneefallgrenze nächste 24 h: <b>${sg[0]}–${sg[1]} m</b></p>` : ''}
+      <p class="fine">Vorhergesagter Schneefall als <b>Wasser in mm</b> ${ort}, mittlerer Wert und Spanne (10.–90. Perzentil) des Ensemble-Modells. Die cm-Angabe ist nur eine <b>grobe Ableitung</b> (1 mm ≈ ${num(f0, 1)}–${num(f1, 1)} cm, je nach Temperatur und Wind). Keine Messung. Quelle: <a href="${esc(p.quelle_url)}" target="_blank" rel="noopener">${esc(p.quelle)}</a>, ${esc(p.lizenz)}, Modelllauf ${esc(zeit(p.modelllauf))}.</p>
+    </div></section>`;
+}
 function betreiberLink(sb) {
   if (!sb?.url) return '';
   let host = '';
@@ -514,6 +538,8 @@ async function renderGebiet(id) {
     ${s.hat_eigene_schneestation ? '' : '<div class="banner">Im Gebiet gibt es keine Schneestation. Schneewerte stammen von einer Nachbarstation und sind <b>nicht repräsentativ</b>.</div>'}
     <div class="tiles">${kachelSchnee(d)}${kachelLawine(d)}${kachelAmpel(d)}</div>
     ${s.ampel?.lawinen_hinweis && lg?.max >= 3 ? `<div class="alert"><b>Stufe ${lg.max} – ${STUFE_NAME[lg.max]}.</b> Viel Neuschnee bedeutet hier auch erhöhte Lawinengefahr abseits der Piste.</div>` : ''}
+
+    ${prognoseKarte(s.prognose)}
 
     <section><h2>Neuschnee nach Höhe</h2><div class="card" id="hoehe">${neuschneeNachHoehe(d)}</div></section>
     ${betreiberLink(d.gebiet.schneebericht)}
@@ -569,6 +595,9 @@ function renderInfo() {
     <p>Automatische Wetterstationen messen die <b>Gesamtschneehöhe</b>. „Neuschnee 24 h“ ist, um wie viel diese Schneehöhe in den letzten 24 Stunden gestiegen ist. In der Übersicht steht der höchste Wert aller Stationen im Gebiet, standardmäßig für die letzten 12 Stunden (umschaltbar auf 6 oder 24 h); auf der Gebietsseite siehst du jede Station nach Höhe.</p>
     <p>Das ist <b>nicht</b> der offiziell von Hand gemessene Neuschnee. Der echte Neuschnee ist meist etwas mehr, weil sich der Schnee setzt. Wind kann an der Station Schnee wegblasen oder anhäufen. Der Sensor schwankt um 1–2 cm, deshalb werden Werte unter ${rauschen()} cm als 0 gezeigt.</p>
     <p class="fine">Berechnung: Schneehöhe jetzt = Median der letzten ${e.neuschnee?.glaettung_jetzt_fenster_min ?? 30} min; Schneehöhe vor x h = Median ±${(e.neuschnee?.glaettung_fenster_min ?? 60) / 2} min. Sprünge über ${e.neuschnee?.ausreisser_schwelle_cm ?? 15} cm werden als Ausreißer herausgefiltert.</p></div>
+  <div class="card prose"><h3>Prognose <span class="modell-tag">Modell</span></h3>
+    <p>Die Prognose stammt aus dem Ensemble-Wettermodell von GeoSphere Austria (1 km Raster, alle 3 Stunden neu gerechnet). Sie ist <b>keine Messung</b>. Das Modell liefert Schneefall als <b>Wasser in mm</b>. Die große Zahl ist der mittlere Wert, die Spanne zeigt, wie unsicher das Modell ist (10.–90. Perzentil der Modellvarianten).</p>
+    <p>Die cm-Angabe ist nur eine Faustregel: 1 mm Wasser ergibt je nach Temperatur und Wind etwa 0,7 bis 1,5 cm Neuschnee. Kalter, windstiller Schnee ist lockerer (mehr cm), Wind und Temperaturen um 0 °C machen ihn dichter (weniger cm). Gerechnet wird an der höchsten Schneestation des Gebiets, damit du Prognose und Messung direkt vergleichen kannst.</p></div>
   <div class="card prose"><h3>Lawinengefahr</h3>
     <p>Die Stufe kommt aus dem offiziellen Lawinenlagebericht (Tirol bzw. Vorarlberg). Das zweigeteilte Symbol zeigt oben die Stufe oberhalb der Höhengrenze (oft die Waldgrenze), unten die Stufe darunter.</p>
     <p>${[1, 2, 3, 4, 5].map((s) => `${lvl(s)} ${STUFE_NAME[s]}`).join(' &nbsp; ')}</p>

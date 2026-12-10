@@ -217,3 +217,16 @@ table.t .stick { text-align: left; position: sticky; left: 0; background: var(--
 .extlink:active { opacity: .7; }
 .extlink-title { font-weight: 600; }
 .extlink-sub { font-size: .8rem; color: var(--muted, #8a96a3); margin-top: .15rem; line-height: 1.35; }
+
+.modell-tag { display: inline-block; font-size: .65rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #b48cff; border: 1px solid #b48cff; border-radius: 6px; padding: 0 .3rem; vertical-align: middle; margin-left: .3rem; }
+@media (prefers-color-scheme: light) { .modell-tag { color: #6b3fd1; border-color: #6b3fd1; } }
+.card.prog { border: 1px dashed rgba(180,140,255,.55); }
+.prog-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.prog-col { text-align: center; }
+.prog-h { font-size: .75rem; color: var(--muted); }
+.prog-mm { font-size: 1.6rem; font-weight: 700; line-height: 1.2; }
+.prog-mm small { font-size: .8rem; font-weight: 600; margin-left: .15rem; color: var(--muted); }
+.prog-rng, .prog-cm { font-size: .75rem; color: var(--muted); }
+.prog-cm { margin-top: .1rem; font-style: italic; }
+.prog-sg { margin: .8rem 0 .3rem; font-size: .9rem; }
+.row-prog { font-size: .78rem; color: var(--muted); margin-top: .2rem; font-style: italic; }

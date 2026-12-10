@@ -1,5 +1,5 @@
 // Service Worker: alles zuerst aus dem Netz, offline aus dem Cache (zuletzt geladene Daten).
-const SHELL = 'shell-v9';
+const SHELL = 'shell-v10';
 const DATA = 'data-v1';
 const SHELL_FILES = ['./', 'index.html', 'app.js', 'karte.js', 'style.css', 'manifest.webmanifest', 'icon.svg', 'icon-192.png'];
 

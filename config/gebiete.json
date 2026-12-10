@@ -84,6 +84,23 @@
     "url_vorlage": "https://dataset.api.hub.geosphere.at/v1/grid/historical/snowgrid_cl-v2-1d-1km?parameters=snow_depth&start={datum}T00:00&end={datum}T00:00&bbox={sued},{west},{nord},{ost}&output_format=geojson",
     "metadaten": "https://dataset.api.hub.geosphere.at/v1/grid/historical/snowgrid_cl-v2-1d-1km/metadata"
   },
+  "prognose": {
+    "_hinweis": "MODELL, keine Messung. Schneefall als Wasseräquivalent (mm). cm nur als grobe Ableitung mit der Faustregel ableitung_cm_pro_mm (1 mm Wasser ≈ 0,7–1,5 cm Neuschnee, je nach Temperatur und Wind). Probebetrieb seit 10.12.2026.",
+    "aktiv": true,
+    "url": "https://dataset.api.hub.geosphere.at/v1/timeseries/forecast/ensemble-v2-1h-1km",
+    "stunden": [
+      12,
+      24,
+      48
+    ],
+    "ableitung_cm_pro_mm": [
+      0.7,
+      1.5
+    ],
+    "quelle": "GeoSphere Austria, Ensemble-Vorhersage 1 km",
+    "quelle_url": "https://data.hub.geosphere.at/dataset/ensemble-v2-1h-1km",
+    "lizenz": "CC BY 4.0"
+  },
   "gebiete": [
     {
       "id": "schlick-2000",

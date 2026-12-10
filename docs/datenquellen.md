@@ -90,3 +90,14 @@ Da der Daten-Job serverseitig läuft, spielt CORS für die App keine Rolle.
 - Jedes Polygon hat `start_date`/`end_date`, auch alte Regionen (z. B. AT-07-14 bis 2022) sind noch enthalten. Der Job nimmt nur die aktiven.
 - Namen: `https://regions.avalanches.org/micro-regions_names/de.json`.
 - **Befund:** Die Ulmerhütte (SAUL2) liegt laut Polygon in **AT-08-03-01 (Vorarlberg)**, laut `microRegionID` in AT-07-07 (Tirol). Sie steht praktisch auf der Landesgrenze. Der Job protokolliert solche Abweichungen.
+
+
+## F) Schneefall-Prognose (eingebaut als Modell, Probebetrieb seit 10.12.2026)
+
+- Quelle: GeoSphere Austria, Ensemble-Vorhersage `ensemble-v2-1h-1km` über die Data-Hub-API (`/v1/timeseries/forecast/ensemble-v2-1h-1km`), Lizenz CC BY 4.0.
+- Parameter: `sf_p10`, `sf_p50`, `sf_p90` (Schneefall je Stunde in kg/m² = mm Wasseräquivalent) und `snowlmt_p50` (Schneefallgrenze).
+- Auflösung 1 km, neuer Modelllauf alle 3 h, Vorhersage bis 61 h. Die API liefert nur künftige Stunden; ein Rückvergleich mit Messungen ist nur möglich, wenn man Prognosen selbst aufhebt.
+- Punkt je Gebiet: höchste eigene Schneestation (Rolle `schnee`), sonst der Bezugspunkt.
+- Summen über 12/24/48 h; fehlt eine Stunde, ist der Zeitraum „keine Daten“ (nicht aufgefüllt). Die Spanne ist die Summe der stündlichen Perzentile (Näherung).
+- cm-Angabe nur als gekennzeichnete Ableitung mit der Faustregel `ableitung_cm_pro_mm` aus der Konfiguration.
+- Fällt die Quelle aus, steht im Qualitätsbericht „Prognose nicht abrufbar“ und in der App „Keine Prognose verfügbar“.

@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 from zoneinfo import ZoneInfo
 
-from . import ampel, bulletins, regions, smet, stations, wind
+from . import ampel, bulletins, prognose, regions, smet, stations, wind
 
 UA = "powder-lawinen-app/1.0 (+GitHub Actions; nicht-kommerziell)"
 VIENNA = ZoneInfo("Europe/Vienna")
@@ -263,6 +263,21 @@ def run(cfg_path: Path, out_dir: Path) -> int:
         return reg_names.get(rid)
 
     sg_datum = snowgrid_datum(cfg, qc) if cfg.get("snowgrid", {}).get("aktiv") else None
+    pg = {}
+    if cfg.get("prognose", {}).get("aktiv"):
+        # Prognosepunkt = höchste eigene Schneestation (direkt mit der Messung vergleichbar),
+        # sonst der Bezugspunkt des Gebiets.
+        punkte = {}
+        for a in cfg["gebiete"]:
+            kand = [station_data[s["ref"]] for s in a["stationen"]
+                    if s["rolle"] == "schnee" and s["ref"] in station_data
+                    and station_data[s["ref"]].get("lat") is not None]
+            if kand:
+                st = max(kand, key=lambda d: d.get("seehoehe_m") or 0)
+                punkte[a["id"]] = {"lat": st["lat"], "lon": st["lon"], "name": st["name"], "seehoehe_m": st["seehoehe_m"]}
+            else:
+                punkte[a["id"]] = {**a["bezugspunkt"], "name": None, "seehoehe_m": None}
+        pg = prognose.lade(cfg["prognose"], cfg["gebiete"], fetch_json, qc, punkte)
 
     overview = []
     (out_dir / "gebiete").mkdir(parents=True, exist_ok=True)
@@ -312,6 +327,7 @@ def run(cfg_path: Path, out_dir: Path) -> int:
         summary = area_summary(a, sts, lawine)
         summary["ampel"] = ampel.compute(sts, (summary.get("lawine") or {}).get("max"), cfg["powder_ampel"])
         summary["triebschnee"] = wind.ableitung(sts, cfg["triebschnee"])
+        summary["prognose"] = pg.get(a["id"])
         detail = {
             "generated_at": iso(now),
             "gebiet": {"id": a["id"], "name": a["name"], "bezugspunkt": bp, "waldgrenze_m": a.get("waldgrenze_m"),
