@@ -1,0 +1,45 @@
+{
+ "id": "glungezer",
+ "breite": 800,
+ "hoehe": 800,
+ "zelle_m": 10.0,
+ "ecken": [
+  [
+   11.480077555548396,
+   47.27292042827294
+  ],
+  [
+   11.585922444451601,
+   47.27292042827294
+  ],
+  [
+   11.585922444451601,
+   47.20105520474625
+  ],
+  [
+   11.480077555548396,
+   47.20105520474625
+  ]
+ ],
+ "bbox": [
+  11.480077555548396,
+  47.20105520474625,
+  11.585922444451601,
+  47.27292042827294
+ ],
+ "kodierung": {
+  "R": "Hangneigung Grad, 255 = keine Daten",
+  "G": "Exposition Sektor 0-7 (N,NO,O,SO,S,SW,W,NW), 254 = eben (<5 Grad), 255 = keine Daten",
+  "B": "Seehöhe/20 m, 0 = keine Daten"
+ },
+ "quelle": "BEV – Digitales Geländehöhenmodell, Höhenraster 5 m (Stichtag 31.12.2022, Datenstand bis 2020), gelesen in 10 m",
+ "quelle_url": "https://data.bev.gv.at/download/DGM/Hoehenraster/DGM_R5.tif",
+ "lizenz": "CC BY 4.0",
+ "meridiankonvergenz_grad": -1.33,
+ "erstellt": "2026-12-09",
+ "statistik": {
+  "max_neigung": 73,
+  "min_hoehe": 554,
+  "max_hoehe": 2678
+ }
+}

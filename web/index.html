@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Powder & Lawine Tirol</title>
+  <meta name="description" content="Schneezuwachs, Wind und Lawinenlage für 13 Skigebiete in Tirol und am Arlberg – nur offizielle Messdaten.">
+  <meta name="theme-color" content="#0b0f14">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="data/uebersicht.json" as="fetch" crossorigin>
+</head>
+<body>
+  <header class="top">
+    <a href="#/" class="brand"><img src="icon.svg" alt="">Powder&nbsp;&amp;&nbsp;Lawine</a>
+    <nav><span id="stand"></span><a href="#/info" aria-label="Erklärung und Quellen">Info</a></nav>
+  </header>
+  <div id="banner" role="status" aria-live="polite"></div>
+  <main id="app"><p class="muted">Lade Daten …</p></main>
+  <footer class="foot">
+    <p>Quellen: Stationsdaten über <a href="https://lawinen.report" rel="noopener">lawinen.report</a> (LWD Tirol, HD Tirol, GeoSphere Austria, ÖBB, TIWAG u. a.; Lizenz je Station, siehe Gebietsseite) ·
+      Lawinenlagebericht: <a href="https://avalanche.report" rel="noopener">Euregio / LWD Tirol</a> (CC BY 4.0) und LWD Vorarlberg (über avalanche.report) ·
+      Regionsgrenzen: <a href="https://regions.avalanches.org" rel="noopener">EAWS</a>.
+      <a href="#/info">Details und Lizenzen</a></p>
+    <p>Keine Gewähr. Diese App ersetzt keine Beurteilung vor Ort, keine Ausbildung und keine Ausrüstung.</p>
+  </footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

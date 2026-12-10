@@ -1,0 +1,52 @@
+name: Daten aktualisieren und veröffentlichen
+
+# Lädt alle 15 Minuten die offiziellen Daten, berechnet die JSONs und veröffentlicht die Seite
+# direkt auf GitHub Pages. Es wird nichts ins Repository committet: das Repo wächst nicht.
+on:
+  schedule:
+    # Winter (Nov–Mai): alle 15 Minuten
+    - cron: "7,22,37,52 * * 1-5,11,12 *"
+    # Sommer (Jun–Okt): stündlich
+    - cron: "7 * * 6-10 *"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests
+        working-directory: job
+        run: python -m unittest discover -s tests -t .
+      - name: Daten-Job
+        working-directory: job
+        run: python -m powderjob.build --config ../config/gebiete.json --out ../web/data
+      - name: Qualitätshinweise anzeigen
+        run: python -c "import json; [print('-', e.get('station'), e['art'], e['text']) for e in json.load(open('web/data/qualitaet.json'))['eintraege']]"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+  veroeffentlichen:
+    needs: bauen
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
