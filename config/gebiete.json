@@ -1,22 +1,35 @@
 {
   "_hinweis": "Einzige Konfigurationsdatei. Stationen werden über 'ref' gefunden: das ist entweder die Feature-ID in linea.geojson oder das Kürzel der SMET-Datei (Dateiname ohne .smet.gz, z. B. GALZ1). Kürzel sind nicht überall eindeutig (OBER1 gibt es in fünf Bundesländern): dann mit Landesordner angeben, z. B. tir/OBER1. Mehrdeutige Angaben werden abgelehnt. Rollen: schnee = Station mit Schneehöhe im Gebiet, wind = Gipfel-/Windstation, tal = Talstation, nachbar = außerhalb des Gebiets, nur zur Orientierung (wird deutlich gekennzeichnet).",
-
   "quellen": {
     "stationen": "https://lawinen.report/eaws_weather_stations/linea.geojson",
     "bericht_euregio": "https://static.avalanche.report/bulletins/latest/EUREGIO_de_CAAMLv6.json",
     "bericht_eaws_vorlage": "https://static.avalanche.report/eaws_bulletins/{datum}/{datum}-{region}.de.json",
     "regionen_polygone_vorlage": "https://regions.avalanches.org/micro-regions/{land}_micro-regions.geojson.json",
     "regionen_namen": "https://regions.avalanches.org/micro-regions_names/de.json",
-    "erlaubte_smet_hosts": ["wiski.tirol.gv.at", "lawinen.at", "oebb.infra.tbbm.at"]
+    "erlaubte_smet_hosts": [
+      "wiski.tirol.gv.at",
+      "lawinen.at",
+      "oebb.infra.tbbm.at"
+    ]
   },
-
   "berichte": {
-    "euregio_praefix": ["AT-07"],
-    "eaws_einzeln": ["AT-08"]
+    "euregio_praefix": [
+      "AT-07"
+    ],
+    "eaws_einzeln": [
+      "AT-08"
+    ]
   },
-
   "neuschnee": {
-    "zeitraeume_h": [1, 3, 6, 12, 24, 48, 72],
+    "zeitraeume_h": [
+      1,
+      3,
+      6,
+      12,
+      24,
+      48,
+      72
+    ],
     "glaettung_fenster_min": 60,
     "glaettung_jetzt_fenster_min": 30,
     "glaettung_min_werte": 2,
@@ -26,19 +39,16 @@
     "rauschen_cm": 2,
     "abgleich_hsd_toleranz_cm": 3
   },
-
   "plausibilitaet": {
     "temperatur_min_c": -45,
     "temperatur_max_c": 35,
     "wind_max_kmh": 250,
     "wind_eingefroren_stunden": 6
   },
-
   "aktualitaet": {
     "station_max_alter_min": 60,
     "seite_max_alter_min": 60
   },
-
   "powder_ampel": {
     "_hinweis": "Grün: Zuwachs 24 h >= gruen an einer Schneestation UND Wind max. 24 h (10-min-Mittel) < wind_max UND Temperatur < temperatur_max - temperatur_um_null. Weiß: Zuwachs < gelb. Sonst gelb. Grau: kein Zuwachs messbar. Lawinenhinweis ab Warnstufe lawinen_hinweis_ab_stufe.",
     "gruen_zuwachs_24h_cm": 20,
@@ -48,196 +58,453 @@
     "temperatur_um_null_c": 1,
     "lawinen_hinweis_ab_stufe": 3
   },
-
   "hangkarte": {
     "_hinweis": "Richtwerte der Faustregel: ab welcher Hangneigung (Grad) die Kernzone bei der jeweiligen Warnstufe hervorgehoben wird. null = keine Hervorhebung.",
-    "richtwerte_grad": { "1": null, "2": 40, "3": 35, "4": 30, "5": 30 },
-    "neigungsklassen_grad": [30, 35, 40]
+    "richtwerte_grad": {
+      "1": null,
+      "2": 40,
+      "3": 35,
+      "4": 30,
+      "5": 30
+    },
+    "neigungsklassen_grad": [
+      30,
+      35,
+      40
+    ]
   },
-
   "triebschnee": {
     "_hinweis": "Ableitung aus Windmessungen der letzten 24 h: nur 10-min-Mittel ab mindestwind_kmh zählen (Schneetransport). Ist die Bündelung der Richtungen (0–1) kleiner als min_buendelung, gilt der Wind als wechselhaft. min_werte = Mindestzahl starker 10-min-Werte.",
     "mindestwind_kmh": 20,
     "min_werte": 12,
     "min_buendelung": 0.6
   },
-
   "snowgrid": {
     "aktiv": true,
     "url_vorlage": "https://dataset.api.hub.geosphere.at/v1/grid/historical/snowgrid_cl-v2-1d-1km?parameters=snow_depth&start={datum}T00:00&end={datum}T00:00&bbox={sued},{west},{nord},{ost}&output_format=geojson",
     "metadaten": "https://dataset.api.hub.geosphere.at/v1/grid/historical/snowgrid_cl-v2-1d-1km/metadata"
   },
-
   "gebiete": [
     {
       "id": "schlick-2000",
       "name": "Schlick 2000",
-      "bezugspunkt": { "lat": 47.160, "lon": 11.300 },
+      "bezugspunkt": {
+        "lat": 47.16,
+        "lon": 11.3
+      },
       "waldgrenze_m": 2000,
       "karte_radius_km": 4,
       "stationen": [
-        { "ref": "FSEE2", "rolle": "schnee", "hinweis": "Eher tief gelegen" },
-        { "ref": "ffb0041e-a1d1-7426-483b-5107883b7868", "rolle": "tal" },
-        { "ref": "FSEE1", "rolle": "wind" }
-      ]
+        {
+          "ref": "FSEE2",
+          "rolle": "schnee",
+          "hinweis": "Eher tief gelegen"
+        },
+        {
+          "ref": "ffb0041e-a1d1-7426-483b-5107883b7868",
+          "rolle": "tal"
+        },
+        {
+          "ref": "FSEE1",
+          "rolle": "wind"
+        }
+      ],
+      "schneebericht": {
+        "url": "https://www.stubai.at/skigebiete/schlick2000/schlick-live/schneehoehe/"
+      }
     },
     {
       "id": "axamer-lizum",
       "name": "Axamer Lizum",
-      "bezugspunkt": { "lat": 47.195, "lon": 11.300 },
+      "bezugspunkt": {
+        "lat": 47.195,
+        "lon": 11.3
+      },
       "waldgrenze_m": 2000,
       "karte_radius_km": 4,
       "stationen": [
-        { "ref": "AXLIZ1", "rolle": "schnee" },
-        { "ref": "AXLIZ3", "rolle": "wind" },
-        { "ref": "ABIR1", "rolle": "wind" }
-      ]
+        {
+          "ref": "AXLIZ1",
+          "rolle": "schnee"
+        },
+        {
+          "ref": "AXLIZ3",
+          "rolle": "wind"
+        },
+        {
+          "ref": "ABIR1",
+          "rolle": "wind"
+        }
+      ],
+      "schneebericht": {
+        "url": "https://www.axamer-lizum.at/winter"
+      }
     },
     {
       "id": "patscherkofel",
       "name": "Patscherkofel",
-      "bezugspunkt": { "lat": 47.209, "lon": 11.461 },
+      "bezugspunkt": {
+        "lat": 47.209,
+        "lon": 11.461
+      },
       "waldgrenze_m": 2000,
       "karte_radius_km": 4,
       "stationen": [
-        { "ref": "PATS1", "rolle": "wind", "hinweis": "Gipfelstation misst keine Schneehöhe" },
-        { "ref": "47e0a02e-a0a0-b66c-e063-40900a0abd17", "rolle": "nachbar", "hinweis": "Mölsjoch, ca. 11 km entfernt (Wattental). Nicht repräsentativ für den Patscherkofel." }
-      ]
+        {
+          "ref": "PATS1",
+          "rolle": "wind",
+          "hinweis": "Gipfelstation misst keine Schneehöhe"
+        },
+        {
+          "ref": "47e0a02e-a0a0-b66c-e063-40900a0abd17",
+          "rolle": "nachbar",
+          "hinweis": "Mölsjoch, ca. 11 km entfernt (Wattental). Nicht repräsentativ für den Patscherkofel."
+        }
+      ],
+      "schneebericht": {
+        "url": "https://www.patscherkofelbahn.at/live-status/"
+      }
     },
     {
       "id": "nordkette",
       "name": "Nordkette",
-      "bezugspunkt": { "lat": 47.306, "lon": 11.385 },
+      "bezugspunkt": {
+        "lat": 47.306,
+        "lon": 11.385
+      },
       "waldgrenze_m": 1900,
       "karte_radius_km": 4,
       "stationen": [
-        { "ref": "ISEE2", "rolle": "schnee" },
-        { "ref": "ISEE3", "rolle": "schnee" },
-        { "ref": "ISEE1", "rolle": "wind" }
-      ]
+        {
+          "ref": "ISEE2",
+          "rolle": "schnee"
+        },
+        {
+          "ref": "ISEE3",
+          "rolle": "schnee"
+        },
+        {
+          "ref": "ISEE1",
+          "rolle": "wind"
+        }
+      ],
+      "schneebericht": {
+        "url": "https://www.innsbruck.info/skifahren/service/schneebericht.html",
+        "hinweis": "Die Nordkettenbahnen bieten auf ihrer Website keinen Schneebericht an; Sammelbericht von Innsbruck Tourismus."
+      }
     },
     {
       "id": "stubaier-gletscher",
       "name": "Stubaier Gletscher",
-      "bezugspunkt": { "lat": 46.990, "lon": 11.120 },
+      "bezugspunkt": {
+        "lat": 46.99,
+        "lon": 11.12
+      },
       "waldgrenze_m": 2100,
       "karte_radius_km": 4,
       "stationen": [
-        { "ref": "NSGE2", "rolle": "schnee" },
-        { "ref": "NDAU2", "rolle": "schnee" },
-        { "ref": "81500c11-6a2e-d8f2-7e38-ef2550d8ec41", "rolle": "schnee" },
-        { "ref": "NSGS1", "rolle": "wind" },
-        { "ref": "NSGR1", "rolle": "wind" }
-      ]
+        {
+          "ref": "NSGE2",
+          "rolle": "schnee"
+        },
+        {
+          "ref": "NDAU2",
+          "rolle": "schnee"
+        },
+        {
+          "ref": "81500c11-6a2e-d8f2-7e38-ef2550d8ec41",
+          "rolle": "schnee"
+        },
+        {
+          "ref": "NSGS1",
+          "rolle": "wind"
+        },
+        {
+          "ref": "NSGR1",
+          "rolle": "wind"
+        }
+      ],
+      "schneebericht": {
+        "url": "https://www.stubaier-gletscher.com/stubai-live/schneebericht/"
+      }
     },
     {
       "id": "kappl",
       "name": "Kappl",
-      "bezugspunkt": { "lat": 47.055, "lon": 10.375 },
+      "bezugspunkt": {
+        "lat": 47.055,
+        "lon": 10.375
+      },
       "waldgrenze_m": 2000,
       "karte_radius_km": 4,
       "stationen": [
-        { "ref": "KSIN2", "rolle": "schnee" },
-        { "ref": "KSPI2", "rolle": "schnee" },
-        { "ref": "KDIA2", "rolle": "schnee" },
-        { "ref": "KSIN1", "rolle": "wind" },
-        { "ref": "KDIA1", "rolle": "wind" }
-      ]
+        {
+          "ref": "KSIN2",
+          "rolle": "schnee"
+        },
+        {
+          "ref": "KSPI2",
+          "rolle": "schnee"
+        },
+        {
+          "ref": "KDIA2",
+          "rolle": "schnee"
+        },
+        {
+          "ref": "KSIN1",
+          "rolle": "wind"
+        },
+        {
+          "ref": "KDIA1",
+          "rolle": "wind"
+        }
+      ],
+      "schneebericht": {
+        "url": "https://www.kappl-see.com/de/live-infos/schneebericht"
+      }
     },
     {
       "id": "glungezer",
       "name": "Glungezer",
-      "bezugspunkt": { "lat": 47.237, "lon": 11.533 },
+      "bezugspunkt": {
+        "lat": 47.237,
+        "lon": 11.533
+      },
       "waldgrenze_m": 2000,
       "karte_radius_km": 4,
       "stationen": [
-        { "ref": "47e0a02e-a0a0-b66c-e063-40900a0abd17", "rolle": "nachbar", "hinweis": "Mölsjoch, ca. 9 km entfernt (Wattental). Keine Station im Gebiet, nicht repräsentativ." },
-        { "ref": "PATS1", "rolle": "nachbar", "hinweis": "Patscherkofel-Gipfel, ca. 6 km entfernt, nur Wind und Temperatur." }
-      ]
+        {
+          "ref": "47e0a02e-a0a0-b66c-e063-40900a0abd17",
+          "rolle": "nachbar",
+          "hinweis": "Mölsjoch, ca. 9 km entfernt (Wattental). Keine Station im Gebiet, nicht repräsentativ."
+        },
+        {
+          "ref": "PATS1",
+          "rolle": "nachbar",
+          "hinweis": "Patscherkofel-Gipfel, ca. 6 km entfernt, nur Wind und Temperatur."
+        }
+      ],
+      "schneebericht": {
+        "url": "https://www.innsbruck.info/skifahren/service/schneebericht.html",
+        "hinweis": "Die Glungezerbahn bietet auf ihrer Website keinen Schneebericht an; Sammelbericht von Innsbruck Tourismus."
+      }
     },
     {
       "id": "seefeld-rosshuette",
       "name": "Seefeld/Rosshütte",
-      "bezugspunkt": { "lat": 47.341, "lon": 11.214 },
+      "bezugspunkt": {
+        "lat": 47.341,
+        "lon": 11.214
+      },
       "waldgrenze_m": 1800,
       "karte_radius_km": 4,
       "stationen": [
-        { "ref": "SEEF1", "rolle": "tal", "hinweis": "Ort Seefeld" },
-        { "ref": "SROS1", "rolle": "wind", "hinweis": "Nur Wind" },
-        { "ref": "LPUI2", "rolle": "nachbar", "hinweis": "Puitegg (Leutasch), ca. 8 km entfernt" },
-        { "ref": "TRAU2", "rolle": "nachbar", "hinweis": "Rauthhütte (Leutasch), ca. 8 km entfernt" },
-        { "ref": "LINDN", "rolle": "nachbar", "hinweis": "Linderspitze Nordflanke, ca. 11 km entfernt" }
-      ]
+        {
+          "ref": "SEEF1",
+          "rolle": "tal",
+          "hinweis": "Ort Seefeld"
+        },
+        {
+          "ref": "SROS1",
+          "rolle": "wind",
+          "hinweis": "Nur Wind"
+        },
+        {
+          "ref": "LPUI2",
+          "rolle": "nachbar",
+          "hinweis": "Puitegg (Leutasch), ca. 8 km entfernt"
+        },
+        {
+          "ref": "TRAU2",
+          "rolle": "nachbar",
+          "hinweis": "Rauthhütte (Leutasch), ca. 8 km entfernt"
+        },
+        {
+          "ref": "LINDN",
+          "rolle": "nachbar",
+          "hinweis": "Linderspitze Nordflanke, ca. 11 km entfernt"
+        }
+      ],
+      "schneebericht": {
+        "url": "https://www.seefeld.com/de/rosshuette-skigebietsstatus.html"
+      }
     },
     {
       "id": "ischgl",
       "name": "Ischgl",
-      "bezugspunkt": { "lat": 46.990, "lon": 10.300 },
+      "bezugspunkt": {
+        "lat": 46.99,
+        "lon": 10.3
+      },
       "waldgrenze_m": 2100,
       "karte_radius_km": 6,
       "stationen": [
-        { "ref": "INAC2", "rolle": "schnee" },
-        { "ref": "IPIS2", "rolle": "schnee" },
-        { "ref": "GPRE2", "rolle": "schnee", "hinweis": "Ca. 7 km entfernt, Richtung Galtür" },
-        { "ref": "ISCH1", "rolle": "wind" },
-        { "ref": "INAC1", "rolle": "wind" }
-      ]
+        {
+          "ref": "INAC2",
+          "rolle": "schnee"
+        },
+        {
+          "ref": "IPIS2",
+          "rolle": "schnee"
+        },
+        {
+          "ref": "GPRE2",
+          "rolle": "schnee",
+          "hinweis": "Ca. 7 km entfernt, Richtung Galtür"
+        },
+        {
+          "ref": "ISCH1",
+          "rolle": "wind"
+        },
+        {
+          "ref": "INAC1",
+          "rolle": "wind"
+        }
+      ],
+      "schneebericht": {
+        "url": "https://www.ischgl.com/de/winter/schneebericht"
+      }
     },
     {
       "id": "obergurgl-hochgurgl",
       "name": "Obergurgl-Hochgurgl",
-      "bezugspunkt": { "lat": 46.855, "lon": 11.035 },
+      "bezugspunkt": {
+        "lat": 46.855,
+        "lon": 11.035
+      },
       "waldgrenze_m": 2200,
       "karte_radius_km": 5,
       "stationen": [
-        { "ref": "tir/OBER1", "rolle": "schnee" },
-        { "ref": "SSON2", "rolle": "schnee" },
-        { "ref": "SFES2", "rolle": "schnee" },
-        { "ref": "SFES1", "rolle": "wind" }
-      ]
+        {
+          "ref": "tir/OBER1",
+          "rolle": "schnee"
+        },
+        {
+          "ref": "SSON2",
+          "rolle": "schnee"
+        },
+        {
+          "ref": "SFES2",
+          "rolle": "schnee"
+        },
+        {
+          "ref": "SFES1",
+          "rolle": "wind"
+        }
+      ],
+      "schneebericht": {
+        "url": "https://www.gurgl.com/de/live-infos/schneebericht"
+      }
     },
     {
       "id": "stuben-arlberg",
       "name": "Stuben/Arlberg",
-      "bezugspunkt": { "lat": 47.130, "lon": 10.170 },
+      "bezugspunkt": {
+        "lat": 47.13,
+        "lon": 10.17
+      },
       "waldgrenze_m": 1900,
       "karte_radius_km": 4,
       "stationen": [
-        { "ref": "ALBO2", "rolle": "schnee" },
-        { "ref": "SAUL2", "rolle": "schnee" },
-        { "ref": "vor/LANG1", "rolle": "schnee" },
-        { "ref": "LANA1", "rolle": "tal" },
-        { "ref": "VALL1", "rolle": "wind" }
-      ]
+        {
+          "ref": "ALBO2",
+          "rolle": "schnee"
+        },
+        {
+          "ref": "SAUL2",
+          "rolle": "schnee"
+        },
+        {
+          "ref": "vor/LANG1",
+          "rolle": "schnee"
+        },
+        {
+          "ref": "LANA1",
+          "rolle": "tal"
+        },
+        {
+          "ref": "VALL1",
+          "rolle": "wind"
+        }
+      ],
+      "schneebericht": {
+        "url": "https://www.skiarlberg.at/de/live-infos/schnee-lawinenwarnbericht"
+      }
     },
     {
       "id": "st-anton-arlberg",
       "name": "St. Anton/Arlberg",
-      "bezugspunkt": { "lat": 47.130, "lon": 10.250 },
+      "bezugspunkt": {
+        "lat": 47.13,
+        "lon": 10.25
+      },
       "waldgrenze_m": 1900,
       "karte_radius_km": 5,
       "stationen": [
-        { "ref": "GALZ1", "rolle": "schnee" },
-        { "ref": "SKAP2", "rolle": "schnee" },
-        { "ref": "SAGA2", "rolle": "schnee" },
-        { "ref": "SAAU2", "rolle": "schnee" },
-        { "ref": "STAA1", "rolle": "tal" },
-        { "ref": "VALL1", "rolle": "wind" },
-        { "ref": "SAAU1", "rolle": "wind" }
-      ]
+        {
+          "ref": "GALZ1",
+          "rolle": "schnee"
+        },
+        {
+          "ref": "SKAP2",
+          "rolle": "schnee"
+        },
+        {
+          "ref": "SAGA2",
+          "rolle": "schnee"
+        },
+        {
+          "ref": "SAAU2",
+          "rolle": "schnee"
+        },
+        {
+          "ref": "STAA1",
+          "rolle": "tal"
+        },
+        {
+          "ref": "VALL1",
+          "rolle": "wind"
+        },
+        {
+          "ref": "SAAU1",
+          "rolle": "wind"
+        }
+      ],
+      "schneebericht": {
+        "url": "https://www.skiarlberg.at/de/live-infos/schnee-lawinenwarnbericht"
+      }
     },
     {
       "id": "kuehtai",
       "name": "Kühtai",
-      "bezugspunkt": { "lat": 47.210, "lon": 11.020 },
+      "bezugspunkt": {
+        "lat": 47.21,
+        "lon": 11.02
+      },
       "waldgrenze_m": 2000,
       "karte_radius_km": 4,
       "stationen": [
-        { "ref": "KUET2", "rolle": "schnee" },
-        { "ref": "df9b94ea-ef1a-3be4-1c72-8477183f3f27", "rolle": "schnee" },
-        { "ref": "KUET1", "rolle": "wind" },
-        { "ref": "KZWO1", "rolle": "wind" }
-      ]
+        {
+          "ref": "KUET2",
+          "rolle": "schnee"
+        },
+        {
+          "ref": "df9b94ea-ef1a-3be4-1c72-8477183f3f27",
+          "rolle": "schnee"
+        },
+        {
+          "ref": "KUET1",
+          "rolle": "wind"
+        },
+        {
+          "ref": "KZWO1",
+          "rolle": "wind"
+        }
+      ],
+      "schneebericht": {
+        "url": "https://www.kuehtai.info/winter/skigebiet/schneebericht/"
+      }
     }
-  ]
+  ],
+  "_hinweis_schneebericht": "schneebericht: Link zum Schneebericht des Skigebiets (Angabe des Betreibers bzw. Tourismusverbands). Die App liest diese Seiten nicht aus, sie verlinkt nur. Geprüft am 10.12.2026."
 }

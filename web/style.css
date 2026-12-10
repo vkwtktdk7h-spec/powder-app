@@ -212,3 +212,8 @@ table.t .stick { text-align: left; position: sticky; left: 0; background: var(--
 .stmark.r-nachbar { border-style: dashed; border-color: #666; opacity: .85; }
 .maplibregl-popup-content { color: #111; font-size: 13px; border-radius: 10px; }
 .legende .ln[style*='#111'] { border-top-color: #111 !important; box-shadow: 0 0 0 1px #9aa; }
+
+.extlink { display: flex; align-items: center; justify-content: space-between; gap: .75rem; background: var(--surface); border-radius: 14px; padding: .8rem 1rem; margin: -.4rem 0 1.4rem; color: var(--fg); text-decoration: none; border: 1px dashed var(--line, rgba(127,127,127,.35)); }
+.extlink:active { opacity: .7; }
+.extlink-title { font-weight: 600; }
+.extlink-sub { font-size: .8rem; color: var(--muted, #8a96a3); margin-top: .15rem; line-height: 1.35; }

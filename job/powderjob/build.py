@@ -315,7 +315,8 @@ def run(cfg_path: Path, out_dir: Path) -> int:
         detail = {
             "generated_at": iso(now),
             "gebiet": {"id": a["id"], "name": a["name"], "bezugspunkt": bp, "waldgrenze_m": a.get("waldgrenze_m"),
-                       "haupt_region": main_rid, "regionen": rids},
+                       "haupt_region": main_rid, "regionen": rids,
+                       "schneebericht": a.get("schneebericht")},
             "zusammenfassung": summary,
             "stationen": sts,
             "lawine": lawine,

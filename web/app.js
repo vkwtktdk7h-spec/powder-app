@@ -487,6 +487,15 @@ function zeitraumKnoepfe(d) {
     zeitraumKnoepfe(d);
   }));
 }
+function betreiberLink(sb) {
+  if (!sb?.url) return '';
+  let host = '';
+  try { host = new URL(sb.url).hostname.replace(/^www\./, ''); } catch { return ''; }
+  return `<a class="extlink" href="${esc(sb.url)}" target="_blank" rel="noopener noreferrer">
+    <div><div class="extlink-title">Schneebericht des Skigebiets</div>
+    <div class="extlink-sub">Angaben laut ${esc(host)} – nicht gemessen von LWD/GeoSphere, von der App nicht geprüft.${sb.hinweis ? ` ${esc(sb.hinweis)}` : ''}</div></div>
+    <span class="chev" aria-hidden="true">↗</span></a>`;
+}
 async function renderGebiet(id) {
   app.innerHTML = '<div class="skeleton"></div>';
   let d;
@@ -507,6 +516,7 @@ async function renderGebiet(id) {
     ${s.ampel?.lawinen_hinweis && lg?.max >= 3 ? `<div class="alert"><b>Stufe ${lg.max} – ${STUFE_NAME[lg.max]}.</b> Viel Neuschnee bedeutet hier auch erhöhte Lawinengefahr abseits der Piste.</div>` : ''}
 
     <section><h2>Neuschnee nach Höhe</h2><div class="card" id="hoehe">${neuschneeNachHoehe(d)}</div></section>
+    ${betreiberLink(d.gebiet.schneebericht)}
 
     <section><h2>Lawinenlage</h2>
       ${gruppen.map((l) => berichtBlock(l, d, gruppen.length > 1)).join('')}
