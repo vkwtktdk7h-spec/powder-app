@@ -101,6 +101,13 @@
     "quelle_url": "https://data.hub.geosphere.at/dataset/ensemble-v2-1h-1km",
     "lizenz": "CC BY 4.0"
   },
+  "saison": {
+    "_hinweis": "Saisonverlauf: Tagesmedian der Schneehöhe aus der Jahres-Zeitreihe des LWD (einmal täglich geladen, dazwischen zwischengespeichert). Tage mit weniger als min_messungen_pro_tag gültigen Werten bleiben leer.",
+    "aktiv": true,
+    "beginn_monat": 10,
+    "beginn_tag": 1,
+    "min_messungen_pro_tag": 24
+  },
   "gebiete": [
     {
       "id": "schlick-2000",

@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 from zoneinfo import ZoneInfo
 
-from . import ampel, bulletins, prognose, regions, smet, stations, wind
+from . import ampel, bulletins, prognose, regions, saison, smet, stations, wind
 
 UA = "powder-lawinen-app/1.0 (+GitHub Actions; nicht-kommerziell)"
 VIENNA = ZoneInfo("Europe/Vienna")
@@ -125,6 +125,59 @@ def snowgrid_gebiet(cfg: dict, area: dict, datum: str, qc: List[dict]) -> Option
             "quelle_url": "https://data.hub.geosphere.at/dataset/snowgrid_cl-v2-1d-1km", "lizenz": "CC BY 4.0"}
 
 
+def lade_saison(cfg: dict, now: datetime, idx: dict, station_data: dict, cache_dir: Optional[Path],
+                qc: List[dict]) -> Dict[str, list]:
+    sc = cfg.get("saison") or {}
+    if not sc.get("aktiv"):
+        return {}
+    heute = now.astimezone(VIENNA).date()
+    daten = saison.cache_lesen(cache_dir, heute)
+    if daten is not None:
+        log(f"Saisonverlauf aus Zwischenspeicher ({len(daten)} Stationen)")
+        return daten
+    hosts = cfg["quellen"]["erlaubte_smet_hosts"]
+    refs = [r for r, d in station_data.items() if (d.get("schnee") or {}).get("hs_cm") is not None and r in idx]
+
+    def load(ref):
+        url = saison.saison_url(idx[ref], hosts)
+        if not url:
+            return ref, None, "keine lange Zeitreihe in der Stationsdatei"
+        try:
+            sm = smet.parse(fetch(url, timeout=60))
+            hs = stations.hs_cm_series(sm, qc, ref)
+            return ref, saison.berechne(sm, hs, sc, cfg["neuschnee"], heute, VIENNA), None
+        except Exception as e:  # noqa: BLE001 – melden, nicht improvisieren
+            return ref, None, f"Saison-Zeitreihe nicht abrufbar: {e}"
+
+    daten = {}
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        for ref, werte, err in ex.map(load, refs):
+            if err:
+                qc.append({"station": ref, "art": "saison", "text": err})
+            elif werte:
+                daten[ref] = werte
+    log(f"Saisonverlauf neu berechnet ({len(daten)} Stationen)")
+    if daten:
+        saison.cache_schreiben(cache_dir, heute, daten)
+    return daten
+
+
+def saison_gebiet(cfg: dict, now: datetime, sts: List[dict], daten: Dict[str, list]) -> Optional[dict]:
+    sc = cfg.get("saison") or {}
+    if not sc.get("aktiv"):
+        return None
+    out = []
+    for s in sts:
+        w = daten.get(s.get("ref"))
+        if w and s.get("rolle") in ("schnee", "nachbar", "tal"):
+            out.append({"ref": s["ref"], "name": s.get("name"), "seehoehe_m": s.get("seehoehe_m"),
+                        "betreiber": s.get("betreiber"), "rolle": s.get("rolle"), "werte": w})
+    out.sort(key=lambda x: -(x["seehoehe_m"] or 0))
+    heute = now.astimezone(VIENNA).date()
+    return {"beginn": saison.saisonstart(heute, sc["beginn_monat"], sc["beginn_tag"]).isoformat(),
+            "stationen": out}
+
+
 def max_or_none(vals):
     vals = [v for v in vals if v is not None]
     return max(vals) if vals else None
@@ -204,7 +257,7 @@ def area_summary(area: dict, sts: List[dict], lawine: List[dict]) -> Dict:
     }
 
 
-def run(cfg_path: Path, out_dir: Path) -> int:
+def run(cfg_path: Path, out_dir: Path, cache_dir: Optional[Path] = None) -> int:
     cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
     now = datetime.now(timezone.utc)
     qc: List[dict] = []
@@ -255,6 +308,8 @@ def run(cfg_path: Path, out_dir: Path) -> int:
             qc.append({"station": ref, "art": "zeitreihe", "text": err})
             log(f"WARNUNG {ref}: {err}")
         station_data[ref] = stations.process_station(ref, idx[ref], sm, err, cfg, qc)
+
+    saison_daten = lade_saison(cfg, now, idx, station_data, cache_dir, qc)
 
     reg_feats, reg_names = load_regions(cfg, now, qc)
     docs = load_bulletins(cfg, now, qc)
@@ -336,6 +391,7 @@ def run(cfg_path: Path, out_dir: Path) -> int:
             "zusammenfassung": summary,
             "stationen": sts,
             "lawine": lawine,
+            "saison": saison_gebiet(cfg, now, sts, saison_daten),
             "snowgrid": snowgrid_gebiet(cfg, a, sg_datum, qc) if sg_datum else None,
             "hangkarte": cfg["hangkarte"],
         }
@@ -361,8 +417,9 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--cache", type=Path, default=None, help="Ordner für den Tages-Zwischenspeicher (Saisonverlauf)")
     a = ap.parse_args(argv)
-    return run(a.config, a.out)
+    return run(a.config, a.out, a.cache)
 
 
 if __name__ == "__main__":

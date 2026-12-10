@@ -37,6 +37,11 @@ const fmtDatum = new Intl.DateTimeFormat('de-AT', { day: '2-digit', month: '2-di
 let uebersicht = null;
 let sortBy = localStorage.getItem('sort2') || 'schnee';
 const ZEITRAEUME = ['1', '6', '12', '24', '48'];
+const favoriten = new Set((() => { try { return JSON.parse(localStorage.getItem('favoriten') || '[]'); } catch { return []; } })());
+function favUmschalten(id) {
+  if (favoriten.has(id)) favoriten.delete(id); else favoriten.add(id);
+  localStorage.setItem('favoriten', JSON.stringify([...favoriten]));
+}
 const START_ZR = ['6', '12', '24'];
 let startZr = START_ZR.includes(localStorage.getItem('startzr')) ? localStorage.getItem('startzr') : '12';
 const startZuwachs = (g) => g[`zuwachs_${startZr}h`];
@@ -174,7 +179,12 @@ function renderUebersicht() {
       <div class="seg" role="group" aria-label="Sortieren">${seg('schnee', 'Neuschnee')}${seg('gefahr', 'Lawinengefahr')}${seg('name', 'A–Z')}</div>
       <div class="seg zr" role="group" aria-label="Neuschnee-Zeitraum">${START_ZR.map((k) => `<button data-startzr="${k}" class="${startZr === k ? 'on' : ''}" aria-pressed="${startZr === k}">${k} h</button>`).join('')}</div>
     </div>
-    <div class="list">${list.map(zeile).join('')}</div>
+    ${(() => {
+      const fav = list.filter((g) => favoriten.has(g.id)), rest = list.filter((g) => !favoriten.has(g.id));
+      if (!fav.length) return `<div class="list">${list.map(zeile).join('')}</div><p class="fine">Tipp: Mit ☆ auf der Seite eines Skigebiets setzt du es als Favorit hier ganz nach oben.</p>`;
+      return `<h2 class="list-h">★ Favoriten</h2><div class="list">${fav.map(zeile).join('')}</div>
+        ${rest.length ? `<h2 class="list-h">Weitere Skigebiete</h2><div class="list">${rest.map(zeile).join('')}</div>` : ''}`;
+    })()}
     <div class="legend-line">
       <span><span class="lsplit mini"><span class="l3">3</span><span class="l2">2</span></span> Lawinengefahr oben / unten</span>
       <span><b>+15</b> cm Neuschnee in ${startZr} h</span>
@@ -375,7 +385,7 @@ function niceTicks(min, max, n = 4) {
   return out;
 }
 let diagrammDaten = null;
-function diagramm(id, titel, einheit, reihen, t0, t1, W, nullLinie = false) {
+function diagramm(id, titel, einheit, reihen, t0, t1, W, nullLinie = false, opt = {}) {
   const H = 160, L = 36, R = 8, T = 8, B = 22;
   const vals = reihen.flatMap((r) => r.punkte.map((p) => p[1]).filter((v) => v != null));
   if (!vals.length) return `<div class="chart"><h4>${titel}</h4><p class="muted">keine Daten</p></div>`;
@@ -385,8 +395,9 @@ function diagramm(id, titel, einheit, reihen, t0, t1, W, nullLinie = false) {
   const x = (t) => L + ((t - t0) / (t1 - t0)) * (W - L - R);
   const y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
   const grid = ticks.map((v) => `<line class="g${v === 0 && nullLinie ? ' zero' : ''}" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="yl" x="${L - 5}" y="${y(v) + 4}">${v.toLocaleString('de-AT')}</text>`).join('');
-  const xt = []; for (let t = Math.ceil(t0 / 3600e3) * 3600e3; t <= t1; t += 3600e3) if (Number(fmtH23.format(t)) === 0) xt.push(t);
-  const xlab = xt.map((t) => `<line class="g" x1="${x(t)}" x2="${x(t)}" y1="${T}" y2="${H - B}"/><text class="xl" x="${x(t) + 3}" y="${H - 6}">${fmtTagKurz.format(t)}</text>`).join('');
+  let xt = opt.xt;
+  if (!xt) { xt = []; for (let t = Math.ceil(t0 / 3600e3) * 3600e3; t <= t1; t += 3600e3) if (Number(fmtH23.format(t)) === 0) xt.push([t, fmtTagKurz.format(t)]); }
+  const xlab = xt.map(([t, lab]) => `<line class="g" x1="${x(t)}" x2="${x(t)}" y1="${T}" y2="${H - B}"/><text class="xl" x="${x(t) + 3}" y="${H - 6}">${lab}</text>`).join('');
   const lines = reihen.map((r) => {
     let dd = '', prev = false;
     for (const [t, v] of r.punkte) { if (v == null) { prev = false; continue; } dd += `${prev ? 'L' : 'M'}${x(t).toFixed(1)},${y(v).toFixed(1)}`; prev = true; }
@@ -394,8 +405,32 @@ function diagramm(id, titel, einheit, reihen, t0, t1, W, nullLinie = false) {
   }).join('');
   const legende = reihen.length > 1 ? `<div class="clegend">${reihen.map((r) => `<span><i style="background:var(--series-${r.farbe})"></i>${esc(r.name)}</span>`).join('')}</div>` : '';
   return `<div class="chart" data-chart="${id}"><h4>${titel} <small class="muted">${einheit}</small></h4>${legende}
-    <div class="plot"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(titel)}, letzte 72 Stunden">
+    <div class="plot"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(titel)}, ${esc(opt.aria || 'letzte 72 Stunden')}">
       ${grid}${xlab}${lines}<line class="cross" x1="0" x2="0" y1="${T}" y2="${H - B}" style="display:none"/></svg><div class="tip" hidden></div></div></div>`;
+}
+function favKnopf(id) {
+  const an = favoriten.has(id);
+  return `<button class="fav${an ? ' on' : ''}" aria-pressed="${an}" title="${an ? 'Aus Favoriten entfernen' : 'Als Favorit merken'}">${an ? '★' : '☆'}<span>${an ? 'Favorit' : 'Merken'}</span></button>`;
+}
+let saisonDaten = null;
+const fmtMonat = new Intl.DateTimeFormat('de-AT', { timeZone: TZ, month: 'short' });
+function saisonHTML(d, el) {
+  const st = d.saison.stationen.slice(0, 8);
+  const tag = (iso) => Date.parse(`${iso}T12:00:00Z`);
+  const jetzt = Date.parse(d.generated_at);
+  const reihen = st.map((s, i) => {
+    const punkte = s.werte.map(([dd, v]) => [tag(dd), v]);
+    const live = d.stationen.find((x) => x.ref === s.ref)?.schnee;
+    if (live?.hs_cm != null) punkte.push([jetzt, live.hs_cm]);
+    return { name: `${s.name} ${s.seehoehe_m ?? ''} m${s.rolle === 'nachbar' ? ' (Nachbar)' : s.rolle === 'tal' ? ' (Tal)' : ''}`, farbe: i + 1, punkte };
+  });
+  const t0 = tag(d.saison.beginn), t1 = jetzt;
+  const xt = []; const m = new Date(t0);
+  for (let k = 0; k < 9; k++) { const t = Date.UTC(m.getUTCFullYear(), m.getUTCMonth() + k, 1, 12); if (t >= t0 && t <= t1) xt.push([t, fmtMonat.format(t)]); }
+  const W = Math.max(280, Math.min(1000, Math.round(el.clientWidth - 4)));
+  saisonDaten = { saison: reihen, t0, t1, W };
+  return `${diagramm('saison', 'Schneehöhe', 'cm', reihen, t0, t1, W, true, { xt, aria: 'seit Saisonbeginn' })}
+    <p class="fine">Ein Wert pro Tag (Median aller Messungen des Tages, Ausreißer gefiltert), der letzte Punkt ist die aktuelle Messung. Lücken = keine Daten. Beginnt eine Linie später, hat die Station vorher keine Schneehöhe gemessen. Quelle: lange Zeitreihen des LWD Tirol bzw. von GeoSphere, einmal täglich geladen.</p>`;
 }
 function diagrammeHTML(sts, el) {
   const farbe = new Map();
@@ -413,21 +448,23 @@ function diagrammeHTML(sts, el) {
     ${diagramm('vw', 'Wind', 'km/h, 10-min-Mittel', diagrammDaten.vw, t0, t1, W, true)}
     <p class="fine">Stundenmedian der Messwerte. Lücken = keine Daten. Tippen zeigt die Werte.</p>`;
 }
-function diagrammHover(root) {
+function diagrammHover(root, daten = diagrammDaten, schritt = 3600e3, fmt = fmtStunde) {
   root.querySelectorAll('[data-chart]').forEach((el) => {
-    const reihen = diagrammDaten[el.dataset.chart];
+    const reihen = daten[el.dataset.chart];
     const svg = el.querySelector('svg'), tip = el.querySelector('.tip'), cross = el.querySelector('.cross');
     if (!reihen?.length || !svg) return;
-    const { t0, t1, W } = diagrammDaten; const L = 36, R = 8;
-    const einheit = { hs: 'cm', ta: '°C', vw: 'km/h' }[el.dataset.chart];
+    const { t0, t1, W } = daten; const L = 36, R = 8;
+    const einheit = { hs: 'cm', ta: '°C', vw: 'km/h', saison: 'cm' }[el.dataset.chart];
     const move = (ev) => {
       const box = svg.getBoundingClientRect();
       const vx = ((ev.clientX - box.left) / box.width) * W;
-      const th = Math.round((t0 + ((vx - L) / (W - L - R)) * (t1 - t0)) / 3600e3) * 3600e3;
+      const ziel = t0 + ((vx - L) / (W - L - R)) * (t1 - t0);
+      const alle = [...new Set(reihen.flatMap((r) => r.punkte.map(([tt]) => tt)))];
+      const th = schritt === 3600e3 ? Math.round(ziel / 3600e3) * 3600e3 : alle.reduce((a, b) => (Math.abs(b - ziel) < Math.abs(a - ziel) ? b : a), alle[0]);
       if (th < t0 || th > t1) return;
       const xx = L + ((th - t0) / (t1 - t0)) * (W - L - R);
       cross.setAttribute('x1', xx); cross.setAttribute('x2', xx); cross.style.display = '';
-      tip.innerHTML = `<div class="muted">${fmtStunde.format(th)}</div>${reihen.map((r) => {
+      tip.innerHTML = `<div class="muted">${fmt.format(th)}</div>${reihen.map((r) => {
         const v = r.punkte.find(([tt]) => tt === th)?.[1];
         return `<div><i style="background:var(--series-${r.farbe})"></i>${esc(r.name)}: <b>${v == null ? 'keine Daten' : v.toLocaleString('de-AT', { maximumFractionDigits: 1 }) + ' ' + einheit}</b></div>`;
       }).join('')}`;
@@ -534,7 +571,7 @@ async function renderGebiet(id) {
   const regionen = [...new Set(d.lawine.filter((l) => !l.fehlt).map((l) => l.region_name || l.region_id))];
   app.innerHTML = `
     <a href="#/" class="back">‹ Alle Gebiete</a>
-    <div class="page-head"><h1>${esc(d.gebiet.name)}</h1><p class="muted">${regionen.map(esc).join(' · ')}</p></div>
+    <div class="page-head"><div class="h1-row"><h1>${esc(d.gebiet.name)}</h1>${favKnopf(d.gebiet.id)}</div><p class="muted">${regionen.map(esc).join(' · ')}</p></div>
     ${s.hat_eigene_schneestation ? '' : '<div class="banner">Im Gebiet gibt es keine Schneestation. Schneewerte stammen von einer Nachbarstation und sind <b>nicht repräsentativ</b>.</div>'}
     <div class="tiles">${kachelSchnee(d)}${kachelLawine(d)}${kachelAmpel(d)}</div>
     ${s.ampel?.lawinen_hinweis && lg?.max >= 3 ? `<div class="alert"><b>Stufe ${lg.max} – ${STUFE_NAME[lg.max]}.</b> Viel Neuschnee bedeutet hier auch erhöhte Lawinengefahr abseits der Piste.</div>` : ''}
@@ -543,6 +580,8 @@ async function renderGebiet(id) {
 
     <section><h2>Neuschnee nach Höhe</h2><div class="card" id="hoehe">${neuschneeNachHoehe(d)}</div></section>
     ${betreiberLink(d.gebiet.schneebericht)}
+
+    ${d.saison?.stationen?.length ? `<section><h2>Schneehöhe seit Saisonbeginn</h2><div class="card" id="saison"></div></section>` : ''}
 
     <section><h2>Lawinenlage</h2>
       ${gruppen.map((l) => berichtBlock(l, d, gruppen.length > 1)).join('')}
@@ -560,6 +599,14 @@ async function renderGebiet(id) {
     </section>
     <p class="fine">Stand der Daten: ${zeit(d.generated_at)}</p>`;
   zeitraumKnoepfe(d);
+  const favKlick = (ev) => {
+    favUmschalten(d.gebiet.id);
+    ev.currentTarget.outerHTML = favKnopf(d.gebiet.id);
+    app.querySelector('.fav').addEventListener('click', favKlick);
+  };
+  app.querySelector('.fav')?.addEventListener('click', favKlick);
+  const saisonEl = document.getElementById('saison');
+  if (saisonEl) { saisonEl.innerHTML = saisonHTML(d, saisonEl); diagrammHover(saisonEl, saisonDaten, 86400e3, fmtTagKurz); }
   const verlauf = document.getElementById('verlauf');
   verlauf.addEventListener('toggle', () => {
     if (verlauf.open && !verlauf.dataset.done) {

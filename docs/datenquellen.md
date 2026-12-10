@@ -101,3 +101,10 @@ Da der Daten-Job serverseitig läuft, spielt CORS für die App keine Rolle.
 - Summen über 12/24/48 h; fehlt eine Stunde, ist der Zeitraum „keine Daten“ (nicht aufgefüllt). Die Spanne ist die Summe der stündlichen Perzentile (Näherung).
 - cm-Angabe nur als gekennzeichnete Ableitung mit der Faustregel `ableitung_cm_pro_mm` aus der Konfiguration.
 - Fällt die Quelle aus, steht im Qualitätsbericht „Prognose nicht abrufbar“ und in der App „Keine Prognose verfügbar“.
+
+## G) Saisonverlauf der Schneehöhe (eingebaut seit 10.12.2026)
+
+- Quelle: die langen Zeitreihen, die die Stationsdatei je Station nennt (`dataURLs`): LWD Tirol `…/smet/winter/…` (ca. 12 Monate, täglich aktualisiert), GeoSphere-Stationen `lawinen.at/smet/<land>/jahr/…`. Nur Hosts aus `erlaubte_smet_hosts`.
+- Tageswert = Median aller gültigen Messungen des Kalendertags (Ortszeit) nach dem Ausreißerfilter; weniger als `min_messungen_pro_tag` Werte → Tag leer.
+- Saisonbeginn laut Konfiguration (1. Oktober). Führende leere Tage werden weggelassen (Station misst noch keine Schneehöhe).
+- Die Dateien sind groß (bis ca. 0,9 MB je Station) und ändern sich nur einmal täglich. Der Daten-Job lädt sie deshalb nur beim ersten Lauf des Tages und legt das Ergebnis im GitHub-Actions-Cache ab (Schlüssel `saison-JJJJ-MM-TT`).

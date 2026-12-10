@@ -230,3 +230,9 @@ table.t .stick { text-align: left; position: sticky; left: 0; background: var(--
 .prog-cm { margin-top: .1rem; font-style: italic; }
 .prog-sg { margin: .8rem 0 .3rem; font-size: .9rem; }
 .row-prog { font-size: .78rem; color: var(--muted); margin-top: .2rem; font-style: italic; }
+
+.h1-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.fav { display: inline-flex; align-items: center; gap: .35rem; border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 999px; padding: .35rem .8rem; font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; min-height: 36px; white-space: nowrap; }
+.fav.on { color: #f5b301; border-color: #f5b301; }
+.fav span { color: var(--fg); }
+.list-h { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 1.1rem 0 .5rem; }

@@ -3,7 +3,7 @@
 Mobile Web-App (PWA) für 13 Skigebiete rund um Innsbruck, in Tirol und am Arlberg. Sie zeigt den Schneezuwachs, Wind, Temperatur und die Lawinenlage.
 Es werden **nur offizielle Messdaten und Lageberichte** verwendet. Fehlt ein Wert, steht „keine Daten“ da.
 
-Stand: **Phase 3** – Übersicht, Gebietsseiten mit Schneezuwachs, Wind/Temperatur, Lawinenlage (Stufen, Probleme, Expositionsrose, Texte), 72-h-Diagramme, Powder-Ampel, Hangkarte (Neigung, Kernzone, Kernzone × Steilheit), Schneeverteilung mit Stationen, Triebschnee-Ableitung, SNOWGRID (Modell) und Schneefall-Prognose aus dem GeoSphere-Ensemble (Modell, Probebetrieb).
+Stand: **Phase 3** – Übersicht, Gebietsseiten mit Schneezuwachs, Wind/Temperatur, Lawinenlage (Stufen, Probleme, Expositionsrose, Texte), 72-h-Diagramme, Powder-Ampel, Hangkarte (Neigung, Kernzone, Kernzone × Steilheit), Schneeverteilung mit Stationen, Triebschnee-Ableitung, SNOWGRID (Modell) Schneefall-Prognose aus dem GeoSphere-Ensemble (Modell, Probebetrieb), Saisonverlauf der Schneehöhe und Favoriten.
 
 ## Aufbau
 
