@@ -36,7 +36,8 @@ const fmtDatum = new Intl.DateTimeFormat('de-AT', { day: '2-digit', month: '2-di
 
 let uebersicht = null;
 let sortBy = localStorage.getItem('sort2') || 'schnee';
-let zeitraum = localStorage.getItem('zeitraum') || '24';
+const ZEITRAEUME = ['1', '6', '12', '24', '48'];
+let zeitraum = ZEITRAEUME.includes(localStorage.getItem('zeitraum')) ? localStorage.getItem('zeitraum') : '24';
 
 // ---------- Hilfen ----------
 function esc(s) {
@@ -214,7 +215,7 @@ function kachelSchnee(d) {
     <div class="tile-lbl">Neuschnee 24 h</div>
     <div class="tile-big ${snowKlasse(v)}">${v == null ? '–' : cmText(v)}${v == null ? '' : '<small>cm</small>'}</div>
     <div class="tile-sub">${z ? `gemessen ${esc(z.station)}, ${z.seehoehe_m} m${z.nachbar ? ' · <b>Nachbarstation</b>' : ''}` : 'keine Messung im Gebiet'}</div>
-    <div class="tile-row">${['12', '48', '72'].map((h) => `<span><small>${h} h</small><b>${cmText(besterZuwachs(d, h))}</b></span>`).join('')}</div>
+    <div class="tile-row">${['1', '6', '12', '48'].map((h) => `<span><small>${h} h</small><b>${cmText(besterZuwachs(d, h))}</b></span>`).join('')}</div>
   </div>`;
 }
 function kachelLawine(d) {
@@ -252,7 +253,7 @@ function neuschneeNachHoehe(d) {
   const werte = sts.map((s) => cm(s.schnee.zuwachs?.[zeitraum]));
   const max = Math.max(10, ...werte.filter((v) => v != null));
   const seg = (k) => `<button data-zr="${k}" class="${zeitraum === k ? 'on' : ''}" aria-pressed="${zeitraum === k}">${k} h</button>`;
-  return `<div class="seg small" role="group" aria-label="Zeitraum">${seg('12')}${seg('24')}${seg('48')}${seg('72')}</div>
+  return `<div class="seg small" role="group" aria-label="Zeitraum">${ZEITRAEUME.map(seg).join('')}</div>
     <div class="hbars">${sts.map((s, i) => {
       const v = werte[i];
       const pct = v == null ? 0 : (Math.max(v, 0) / max) * 100;
