@@ -21,6 +21,8 @@ docs/datenquellen.md    Geprüfte Datenquellen, Einheiten, Abweichungen
 ```
 
 So fließen die Daten: Die GitHub Action läuft alle 15 Minuten (im Sommer stündlich). Sie lädt die Stationsdatei, die SMET-Zeitreihen und die Lageberichte, berechnet die JSONs und veröffentlicht `web/` direkt auf GitHub Pages.
+
+Weil GitHub den eingebauten Zeitplan bei diesem Repository nicht zuverlässig startet, stößt zusätzlich ein externer Zeitgeber (cron-job.org) den Ablauf alle 15 Minuten an. Er schickt einen POST an `https://api.github.com/repos/vkwtktdk7h-spec/powder-app/actions/workflows/daten.yml/dispatches` mit dem Body `{"ref":"main"}`. Dafür nutzt er einen fein eingeschränkten Zugangsschlüssel: nur dieses Repository, nur „Actions: Read and write“, gültig bis 9. 12. 2027. Läuft der Schlüssel ab, auf GitHub unter Settings → Developer settings → Fine-grained tokens „Regenerate token“ wählen und den neuen Wert bei cron-job.org im Header `Authorization: Bearer …` eintragen.
 Dabei wird **nichts ins Repository committet**, das Repo bläht sich also nicht auf. Rohdaten werden nicht gespeichert, denn die 7-Tage-Dateien der Betreiber werden bei jedem Lauf neu gelesen.
 
 ## Lokal ausprobieren
