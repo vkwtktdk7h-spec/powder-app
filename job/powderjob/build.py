@@ -197,7 +197,7 @@ def area_summary(area: dict, sts: List[dict], lawine: List[dict]) -> Dict:
         }
     return {
         "id": area["id"], "name": area["name"],
-        "zuwachs_24h": zuw(24), "zuwachs_12h": zuw(12),
+        "zuwachs_24h": zuw(24), "zuwachs_12h": zuw(12), "zuwachs_6h": zuw(6),
         "hs_berg": hs_berg, "hs_tal": hs_tal, "hs_nur_nachbar": nachbar_hs,
         "wind_gipfel": wind, "lawine": lw,
         "hat_eigene_schneestation": any((s.get("schnee") or {}).get("hs_cm") is not None for s in own),

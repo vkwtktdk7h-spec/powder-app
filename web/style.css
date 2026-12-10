@@ -62,6 +62,8 @@ main > .banner { margin: .6rem 0; }
 .seg button { border: 0; background: transparent; color: var(--fg); font: inherit; font-size: .9rem; font-weight: 600; padding: .42rem .85rem; border-radius: 8px; cursor: pointer; white-space: nowrap; min-height: 36px; }
 .seg button.on { background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.25); }
 @media (prefers-color-scheme: dark) { .seg button.on { background: #36414c; } }
+.ctrl-row { display: flex; flex-wrap: wrap; gap: 0 .5rem; align-items: center; justify-content: space-between; }
+.seg.zr button { padding: .42rem .7rem; }
 .seg.small button { font-size: .85rem; padding: .3rem .75rem; min-height: 32px; }
 
 /* Übersichtsliste */

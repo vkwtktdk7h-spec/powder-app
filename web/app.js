@@ -37,6 +37,9 @@ const fmtDatum = new Intl.DateTimeFormat('de-AT', { day: '2-digit', month: '2-di
 let uebersicht = null;
 let sortBy = localStorage.getItem('sort2') || 'schnee';
 const ZEITRAEUME = ['1', '6', '12', '24', '48'];
+const START_ZR = ['6', '12', '24'];
+let startZr = START_ZR.includes(localStorage.getItem('startzr')) ? localStorage.getItem('startzr') : '12';
+const startZuwachs = (g) => g[`zuwachs_${startZr}h`];
 let zeitraum = ZEITRAEUME.includes(localStorage.getItem('zeitraum')) ? localStorage.getItem('zeitraum') : '24';
 
 // ---------- Hilfen ----------
@@ -133,11 +136,11 @@ function setStand(iso) {
 
 // ---------- Übersicht ----------
 function sortWert(g) {
-  if (sortBy === 'gefahr') return (g.lawine?.max ?? -1) * 1000 + (cm(g.zuwachs_24h) ?? -1);
-  return cm(g.zuwachs_24h) ?? -Infinity;
+  if (sortBy === 'gefahr') return (g.lawine?.max ?? -1) * 1000 + (cm(startZuwachs(g)) ?? -1);
+  return cm(startZuwachs(g)) ?? -Infinity;
 }
 function zeile(g) {
-  const z = g.zuwachs_24h;
+  const z = startZuwachs(g);
   const v = cm(z);
   const abg = g.lawine && (g.lawine.abgelaufen || alterMin(g.lawine.gueltig_bis) > 0);
   const meta = [
@@ -152,7 +155,7 @@ function zeile(g) {
     </div>
     <div class="row-snow ${snowKlasse(v)}">
       <div class="snow-num">${v == null ? '–' : cmText(v)}${v == null ? '' : '<small>cm</small>'}</div>
-      <div class="snow-lbl">${v == null ? 'keine Daten' : z.nachbar ? 'Nachbarstation' : '24 h'}</div>
+      <div class="snow-lbl">${v == null ? 'keine Daten' : z.nachbar ? `Nachbarst. · ${startZr} h` : `${startZr} h`}</div>
     </div>
     <span class="chev" aria-hidden="true">›</span>
   </a>`;
@@ -164,16 +167,22 @@ function renderUebersicht() {
   const seg = (k, t) => `<button data-sort="${k}" class="${sortBy === k ? 'on' : ''}" aria-pressed="${sortBy === k}">${t}</button>`;
   app.innerHTML = `
     <div class="page-head"><h1>Skigebiete</h1><p class="muted">${esc(fmtWochentag.format(new Date()))}</p></div>
-    <div class="seg" role="group" aria-label="Sortieren">${seg('schnee', 'Neuschnee')}${seg('gefahr', 'Lawinengefahr')}${seg('name', 'A–Z')}</div>
+    <div class="ctrl-row">
+      <div class="seg" role="group" aria-label="Sortieren">${seg('schnee', 'Neuschnee')}${seg('gefahr', 'Lawinengefahr')}${seg('name', 'A–Z')}</div>
+      <div class="seg zr" role="group" aria-label="Neuschnee-Zeitraum">${START_ZR.map((k) => `<button data-startzr="${k}" class="${startZr === k ? 'on' : ''}" aria-pressed="${startZr === k}">${k} h</button>`).join('')}</div>
+    </div>
     <div class="list">${list.map(zeile).join('')}</div>
     <div class="legend-line">
       <span><span class="lsplit mini"><span class="l3">3</span><span class="l2">2</span></span> Lawinengefahr oben / unten</span>
-      <span><b>+15</b> cm Neuschnee in 24 h</span>
+      <span><b>+15</b> cm Neuschnee in ${startZr} h</span>
       <a href="#/info">Wie lese ich das?</a>
     </div>
     <p class="fine">Neuschnee = Zunahme der automatisch gemessenen Schneehöhe an der Station mit dem meisten Zuwachs im Gebiet – kein amtlich gemessener Neuschnee.</p>`;
   app.querySelectorAll('[data-sort]').forEach((b) => b.addEventListener('click', () => {
     sortBy = b.dataset.sort; localStorage.setItem('sort2', sortBy); renderUebersicht();
+  }));
+  app.querySelectorAll('[data-startzr]').forEach((b) => b.addEventListener('click', () => {
+    startZr = b.dataset.startzr; localStorage.setItem('startzr', startZr); renderUebersicht();
   }));
   setBanner(globaleWarnungen(uebersicht.generated_at));
   setStand(uebersicht.generated_at);
@@ -547,7 +556,7 @@ function renderInfo() {
   const rw = e.hangkarte?.richtwerte_grad || {};
   app.innerHTML = `<a href="#/" class="back">‹ Alle Gebiete</a><div class="page-head"><h1>So liest du die App</h1></div>
   <div class="card prose"><h3>Neuschnee</h3>
-    <p>Automatische Wetterstationen messen die <b>Gesamtschneehöhe</b>. „Neuschnee 24 h“ ist, um wie viel diese Schneehöhe in den letzten 24 Stunden gestiegen ist. In der Übersicht steht der höchste Wert aller Stationen im Gebiet; auf der Gebietsseite siehst du jede Station nach Höhe.</p>
+    <p>Automatische Wetterstationen messen die <b>Gesamtschneehöhe</b>. „Neuschnee 24 h“ ist, um wie viel diese Schneehöhe in den letzten 24 Stunden gestiegen ist. In der Übersicht steht der höchste Wert aller Stationen im Gebiet, standardmäßig für die letzten 12 Stunden (umschaltbar auf 6 oder 24 h); auf der Gebietsseite siehst du jede Station nach Höhe.</p>
     <p>Das ist <b>nicht</b> der offiziell von Hand gemessene Neuschnee. Der echte Neuschnee ist meist etwas mehr, weil sich der Schnee setzt. Wind kann an der Station Schnee wegblasen oder anhäufen. Der Sensor schwankt um 1–2 cm, deshalb werden Werte unter ${rauschen()} cm als 0 gezeigt.</p>
     <p class="fine">Berechnung: Schneehöhe jetzt = Median der letzten ${e.neuschnee?.glaettung_jetzt_fenster_min ?? 30} min; Schneehöhe vor x h = Median ±${(e.neuschnee?.glaettung_fenster_min ?? 60) / 2} min. Sprünge über ${e.neuschnee?.ausreisser_schwelle_cm ?? 15} cm werden als Ausreißer herausgefiltert.</p></div>
   <div class="card prose"><h3>Lawinengefahr</h3>
